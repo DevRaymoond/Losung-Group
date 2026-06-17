@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Criador de Grupos por Região</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark"></span>
+        <div>
+          <h1>Criador de Grupos por Região</h1>
+          <p class="subtitle">Oferta de Cargas · WhatsApp</p>
+        </div>
+      </div>
+      <div class="conn-pill" id="connPill">
+        <span class="dot" id="connDot"></span>
+        <span id="connText">Desconectado</span>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- Passo 1: Conexão -->
+      <section class="card" id="cardConn">
+        <div class="card-head">
+          <span class="step">1</span>
+          <h2>Conectar WhatsApp</h2>
+        </div>
+        <div class="card-body conn-body">
+          <div class="qr-wrap" id="qrWrap">
+            <div class="qr-placeholder" id="qrPlaceholder">
+              <p>Clique em <strong>Conectar</strong> e escaneie o QR Code com o WhatsApp do celular.</p>
+            </div>
+            <img id="qrImg" alt="QR Code" hidden />
+            <div class="connected-badge" id="connectedBadge" hidden>
+              <span class="check">✓</span>
+              <p>Conectado</p>
+              <small id="meInfo"></small>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="btnConnect">Conectar</button>
+          <button class="btn btn-ghost btn-danger" id="btnDisconnect" hidden>Desconectar</button>
+        </div>
+      </section>
+
+      <!-- Passo 2: Planilha -->
+      <section class="card" id="cardUpload">
+        <div class="card-head">
+          <span class="step">2</span>
+          <h2>Importar planilha</h2>
+        </div>
+        <div class="card-body">
+          <label class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden />
+            <div class="dz-inner">
+              <span class="dz-icon">⬆</span>
+              <p><strong>Clique ou arraste</strong> a planilha aqui</p>
+              <small>Colunas: nome · numero · cavalo · carreta · região</small>
+            </div>
+          </label>
+          <div class="upload-summary" id="uploadSummary" hidden></div>
+        </div>
+      </section>
+
+      <!-- Passo 3: Configuração -->
+      <section class="card" id="cardConfig">
+        <div class="card-head">
+          <span class="step">3</span>
+          <h2>Configurar agrupamento</h2>
+        </div>
+        <div class="card-body">
+          <fieldset class="modes">
+            <legend>Ação</legend>
+            <label class="mode-opt">
+              <input type="radio" name="acao" value="criar" checked />
+              <div>
+                <strong>Criar grupos novos</strong>
+                <small>Cria os grupos por região/base. Se já existir um com o mesmo nome, é pulado.</small>
+              </div>
+            </label>
+            <label class="mode-opt">
+              <input type="radio" name="acao" value="existente" />
+              <div>
+                <strong>Adicionar a grupo existente</strong>
+                <small>Escolhe um grupo que já existe e adiciona nele os condutores da planilha.</small>
+              </div>
+            </label>
+          </fieldset>
+
+          <div id="grupoExistenteBox" hidden>
+            <div class="delay-row">
+              <label for="existingGroupSelect">Grupo de destino</label>
+              <div class="group-select-row">
+                <select id="existingGroupSelect" class="select-input">
+                  <option value="">Conecte o WhatsApp para listar os grupos...</option>
+                </select>
+                <button type="button" class="btn btn-ghost btn-refresh" id="btnRefreshGroups" title="Atualizar lista de grupos">↻ Atualizar</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="grupoCriarBox">
+          <fieldset class="modes">
+            <legend>Como agrupar (região vem do DDD)</legend>
+            <label class="mode-opt">
+              <input type="radio" name="mode" value="estado" checked />
+              <div>
+                <strong>Por Estado (UF)</strong>
+                <small>DDDs do mesmo estado no mesmo grupo. Ex.: 11 e 19 → São Paulo</small>
+              </div>
+            </label>
+            <label class="mode-opt">
+              <input type="radio" name="mode" value="macro" />
+              <div>
+                <strong>Por Macrorregião</strong>
+                <small>Norte · Nordeste · Centro-Oeste · Sudeste · Sul</small>
+              </div>
+            </label>
+            <label class="mode-opt">
+              <input type="radio" name="mode" value="area" />
+              <div>
+                <strong>Por Área do DDD</strong>
+                <small>Um grupo por DDD. Ex.: 11 → Grande São Paulo, 19 → Campinas</small>
+              </div>
+            </label>
+            <label class="mode-opt">
+              <input type="radio" name="mode" value="bases" />
+              <div>
+                <strong>Por Base de Origem</strong>
+                <small>Escolha bases/hubs específicos. Condutores entram pela UF do DDD.</small>
+              </div>
+            </label>
+          </fieldset>
+
+          <div class="bases-picker" id="basesPicker" hidden>
+            <label class="bases-label">Bases de origem — pesquise e selecione (vários)</label>
+            <div class="bases-search">
+              <input type="text" id="baseSearch" placeholder="Pesquisar base, cidade ou UF..." autocomplete="off" />
+              <div class="bases-dropdown" id="basesDropdown" hidden></div>
+            </div>
+            <div class="bases-actions">
+              <button type="button" class="link-btn" id="baseSelAll">Selecionar todas do filtro</button>
+              <button type="button" class="link-btn" id="baseClear">Limpar seleção</button>
+              <span class="bases-count" id="basesCount">0 selecionada(s)</span>
+            </div>
+            <div class="bases-chips" id="basesChips"></div>
+          </div>
+          </div><!-- /grupoCriarBox -->
+
+          <div class="delay-row" id="groupDelayRow">
+            <label for="delay">Delay entre criação de grupos</label>
+            <div class="delay-control">
+              <input type="range" id="delay" min="0" max="60" value="8" />
+              <span class="delay-val"><span id="delayVal">8</span>s</span>
+            </div>
+          </div>
+
+          <div class="delay-row">
+            <label for="memberBatch">Membros por adição (1 = um a um)</label>
+            <div class="delay-control">
+              <input type="range" id="memberBatch" min="1" max="50" value="1" />
+              <span class="delay-val"><span id="memberBatchVal">1</span></span>
+            </div>
+          </div>
+
+          <div class="delay-row">
+            <label for="memberDelay">Delay a cada adição de membro</label>
+            <div class="delay-control">
+              <input type="range" id="memberDelay" min="0" max="180" value="30" />
+              <span class="delay-val"><span id="memberDelayVal">30</span>s</span>
+            </div>
+            <small class="hint">⚠️ Anti-bloqueio: recomendado 30–60s (o sistema ainda aleatoriza ±40% e faz pausas maiores a cada ~10). Número novo: use valores altos e poucos por dia.</small>
+          </div>
+
+          <button class="btn btn-ghost" id="btnPreview" disabled>Pré-visualizar grupos</button>
+          <div class="preview" id="preview" hidden></div>
+        </div>
+      </section>
+
+      <!-- Passo 4: Execução -->
+      <section class="card card-wide" id="cardRun">
+        <div class="card-head">
+          <span class="step">4</span>
+          <h2>Executar</h2>
+          <button class="btn btn-primary btn-start" id="btnStart" disabled>Iniciar criação</button>
+        </div>
+        <div class="card-body">
+          <div class="progress" id="progressWrap" hidden>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <span class="progress-text" id="progressText"></span>
+          </div>
+          <div class="log" id="log"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal de confirmação -->
+  <div class="modal-overlay" id="modalOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 class="modal-title" id="modalTitle"></h3>
+      <p class="modal-msg" id="modalMsg"></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modalCancel">Cancelar</button>
+        <button class="btn btn-primary" id="modalOk">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
